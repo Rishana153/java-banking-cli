@@ -33,12 +33,14 @@ public class Account {
         balance+=amount;
     }
 
-    public void withdraw(double amount){
+    public boolean withdraw(double amount){
         if(amount <= balance){
             balance=balance-amount;
+            return true;
         }else{
             System.out.println("InSufficient balance");
         }
+        return false;
     }
 
     public void checkBalance(){
