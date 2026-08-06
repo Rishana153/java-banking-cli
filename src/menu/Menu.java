@@ -57,10 +57,13 @@ public class Menu {
                     int accountNumber=sc.nextInt();
 
                     System.out.println("Enter the amount");
-                    int amount = sc.nextInt();
+                    double amount = sc.nextDouble();
 
-                    bankService.depositMoney(accountNumber,amount);
-                    System.out.println("Deposit successful.");
+                    if(bankService.depositMoney(accountNumber,amount)) {
+                        System.out.println("Deposit successful.");
+                    }else{
+                        System.out.println("Account not found");
+                    }
                     break;
                 }
                 case 3:{
@@ -69,14 +72,19 @@ public class Menu {
 
                     System.out.println("enter the amount ");
                     double amount=sc.nextDouble();
-                    bankService.withdrawMoney(account,amount);
+
+                    if(bankService.withdrawMoney(account,amount)){
+                        System.out.println("Withdrawal successfull");
+                    }else{
+                        System.out.println("Unsuccessfull");
+                    }
                     break;
                 }
                 case 4:{
                     System.out.println("Enter the sender account number");
                     int sender=sc.nextInt();
 
-                    System.out.println("Enter the account number of reciever");
+                    System.out.println("Enter the account number of receiver");
                     int receiver=sc.nextInt();
 
 

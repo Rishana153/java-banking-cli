@@ -1,18 +1,26 @@
 package Service;
 
+import Storage.FileService;
 import model.Account;
 
 import java.util.HashMap;
 
 public class BankService {
 
-    HashMap<Integer, Account> accounts = new HashMap<>();
+   private HashMap<Integer, Account> accounts = new HashMap<>();
+   private FileService fileService;
+
+   public BankService(FileService fileService){
+       this.fileService=fileService;
+       this.accounts=fileService.loadAccounts();
+   }
 
     public boolean createAccount(Account account){
         if(accounts.containsKey(account.getAccountNumber())){
             return false;
         }
             accounts.put(account.getAccountNumber(), account);
+        fileService.saveAccounts(accounts);
             return true;
 
     }
@@ -21,54 +29,57 @@ public class BankService {
         return accounts.get(accountNumber);
     }
 
-    public void depositMoney(int accountNumber, double amount) {
+    public boolean depositMoney(int accountNumber, double amount) {
 
         Account account = accounts.get(accountNumber);
 
-        if (account != null) {
-            account.deposit(amount);
-        } else {
-            System.out.println("Account not found");
+        if(amount <=0){
+            return false;
         }
+        if (account == null) {
+            return false;
+        }
+
+        account.deposit(amount);
+        fileService.saveAccounts(accounts);
+        return true;
     }
 
-    public void withdrawMoney(int accountNumber , double amount){
+    public boolean withdrawMoney(int accountNumber , double amount){
         Account account = accounts.get(accountNumber);
-        if(account != null){
-            account.withdraw(amount);
-        }else{
-            System.out.println("Account not found");
+        if(amount<=0) return false;
+        if(account == null) {
+            return false;
         }
+        if(account.withdraw(amount)){
+            fileService.saveAccounts(accounts);
+            return true;
+        }
+        return false;
+
     }
 
-    public void transferAmount(int fromAccount , int toAccount ,double amount) {
+    public boolean transferAmount(int fromAccount , int toAccount ,double amount) {
 
 
-        if (fromAccount == toAccount) {
-            System.out.println("cannot transfer to the same account");
-            return;
+        if (fromAccount == toAccount ) {
+            return false;
         }
 
         Account sender = accounts.get(fromAccount);
-        Account reciever = accounts.get(toAccount);
+        Account receiver = accounts.get(toAccount);
 
-        if (amount <= 0) {
-            System.out.println("Invalid ammount");
-            return;
-        }
-
-        if (sender == null) {
-            System.out.println("Sender not found");
-        }
-
-        if (reciever == null) {
-            System.out.println("receiver not found");
+        if (amount <= 0 || sender == null || receiver == null) {
+            return false;
         }
 
         if(sender.withdraw(amount)){
-            reciever.deposit(amount);
-            System.out.println("amount transfered successfully");
+            receiver.deposit(amount);
+            fileService.saveAccounts(accounts);
+            return true;
         }
+
+        return false;
     }
 
     public void checkBalance(int accountNumber){
